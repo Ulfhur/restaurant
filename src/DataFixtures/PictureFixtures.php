@@ -1,0 +1,36 @@
+<?php
+
+namespace App\DataFixtures;
+
+use App\Entity\Picture;
+use App\Entity\Restaurant;
+use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Common\DataFixtures\DependentFixtureInterface;
+use Doctrine\Persistence\ObjectManager;
+use DateTimeImmutable;
+
+class PictureFixtures extends Fixture implements DependentFixtureInterface
+{
+    public function load(ObjectManager $manager): void
+    {
+        for ($i = 1; $i <= 20; $i++) {
+            /** @var Restaurant $restaurant */
+            $restaurant = $this->getReference('restaurant' . random_int(1, 20), Restaurant::class);
+
+            $picture = (new Picture())
+                ->setTitle("Picture $i")
+                ->setSlug("picture-$i")
+                ->setRestaurant($restaurant)
+                ->setCreatedAt(new DateTimeImmutable());
+
+            $manager->persist($picture);
+        }
+
+        $manager->flush();
+    }
+
+    public function getDependencies(): array
+    {
+        return [RestaurantFixtures::class];
+    }
+}
